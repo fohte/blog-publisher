@@ -29,7 +29,7 @@ describe('buildPlan signature', () => {
     )
   })
 
-  it('is 8 hex chars', async () => {
+  it('is 12 hex chars', async () => {
     expect(await signatureOf(['a', 'b'])).toMatch(/^[0-9a-f]{12}$/)
   })
 
@@ -47,10 +47,10 @@ describe('buildPlan image sources', () => {
       `---\ntitle: Hello\n---\n${md}`,
     )
     const plan = await buildPlan(['doc1'], makeLoaders({ doc1: n }))
-    expect(plan.imagesToUpload.map((i) => i.sourcePath)).toEqual([
-      'a.png',
-      'b.jpg',
-      'c.png',
+    expect(plan.imagesToUpload).toEqual([
+      { sourcePath: 'a.png', hash: '', alreadyUploaded: false },
+      { sourcePath: 'b.jpg', hash: '', alreadyUploaded: false },
+      { sourcePath: 'c.png', hash: '', alreadyUploaded: false },
     ])
   })
 })
@@ -191,9 +191,10 @@ describe('buildPlan', () => {
     const plan = await buildPlan(['i'], makeLoaders({ i: n }), {
       applyTime: FIXED,
     })
-    expect(plan.imagesToUpload.map((i) => i.sourcePath)).toEqual([
-      'a.png',
-      'b.png',
+    expect(plan.imagesToUpload).toEqual([
+      { sourcePath: 'a.png', hash: '', alreadyUploaded: false },
+      { sourcePath: 'b.jpg', hash: '', alreadyUploaded: false },
+      { sourcePath: 'c.png', hash: '', alreadyUploaded: false },
     ])
   })
 })
