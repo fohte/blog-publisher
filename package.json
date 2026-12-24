@@ -17,30 +17,10 @@
     "test": "conc pnpm:test:type pnpm:test:unit",
     "test:type": "tsc --noEmit",
     "test:unit": "vitest run",
-<<<<<<< before updating
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "e2e:up": "docker compose -f docker-compose.e2e.yml up -d --wait",
     "e2e:down": "docker compose -f docker-compose.e2e.yml down -v",
     "build": "tsup"
-||||||| last update
-    "build": "tsup",
-    "start": "node --import @fohte/service-kit/otel-register dist/index.js",
-    "dev": "tsx watch --import @fohte/service-kit/otel-register src/index.ts"
-  },
-  "dependencies": {
-    "@fohte/service-kit": "0.1.14",
-    "@opentelemetry/api": "1.9.1",
-    "neverthrow": "8.2.0"
-=======
-    "build": "tsup",
-    "start": "node --import @fohte/service-kit/otel-register dist/index.js",
-    "dev": "tsx watch --import @fohte/service-kit/otel-register src/index.ts"
-  },
-  "dependencies": {
-    "@fohte/service-kit": "0.1.18",
-    "@opentelemetry/api": "1.9.1",
-    "neverthrow": "8.2.0"
->>>>>>> after updating
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",
@@ -58,12 +38,11 @@
     "tsup": "8.5.1",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
-<<<<<<< before updating
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1057.0",
-    "@fohte/service-kit": "0.1.16",
+    "@fohte/service-kit": "0.1.18",
     "@hono/node-server": "2.0.10",
     "@hono/zod-openapi": "1.4.0",
     "@octokit/plugin-throttling": "11.0.5",
@@ -82,10 +61,5 @@
     "sharp": "0.34.5",
     "unist-util-visit": "5.1.0",
     "zod": "4.4.3"
-||||||| last update
-    "vitest": "4.1.11"
-=======
-    "vitest": "4.1.12"
->>>>>>> after updating
   }
 }
