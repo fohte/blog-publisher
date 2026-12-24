@@ -18,6 +18,7 @@ import { apply, type ApplyDeps } from '#domain/apply-orchestrator'
 import { parseFrontmatter } from '#domain/frontmatter'
 import { buildPlan, type PlanLoaders } from '#domain/plan-builder'
 import { logger } from '#logger'
+import { openApiDocConfig } from '#openapi-doc-config'
 
 export interface AppDeps {
   bearerToken: string
@@ -171,11 +172,6 @@ async function listNotesHandler(
     },
   )
   return candidates.filter((n): n is z.infer<typeof Note> => n !== null)
-}
-
-export const openApiDocConfig = {
-  openapi: '3.1.0' as const,
-  info: { title: 'blog-publisher', version: '1' },
 }
 
 export function createApp(deps: AppDeps): OpenAPIHono {

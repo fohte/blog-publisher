@@ -34,14 +34,14 @@ interface ParsedNote {
   parseFailed?: boolean
 }
 
-export function computeSignature(docIds: readonly string[]): string {
+function computeSignature(docIds: readonly string[]): string {
   const sorted = [...docIds].sort()
   return createHash('sha1').update(sorted.join('\n')).digest('hex').slice(0, 12)
 }
 
 const DEFAULT_APPLY_TIME = '1970-01-01T00:00:00.000Z'
 
-export function extractImageSourcePaths(markdown: string): string[] {
+function extractImageSourcePaths(markdown: string): string[] {
   const out = new Set<string>()
   const md = /!\[[^\]]*\]\(([^)\s]+)\)/g
   let m: RegExpExecArray | null

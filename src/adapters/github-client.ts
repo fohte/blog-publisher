@@ -3,16 +3,15 @@ import type { OctoStsTokenCache } from '@fohte/service-kit/octo-sts'
 import { throttling } from '@octokit/plugin-throttling'
 import { Octokit } from 'octokit'
 
+import { createOctoStsAuthStrategy } from '#adapters/octo-sts-auth'
 import type { BlogPrSummary, CiStatus } from '#contract'
 import { logger } from '#logger'
 
 const GITHUB_API_FINGERPRINT = 'adapters.github-client.api-error'
 const CI_DEPLOYMENT_LOOKUP_FINGERPRINT =
   'adapters.github-client.ci-deployment-lookup-failed'
-const OCTO_STS_EXCHANGE_FAILED_FINGERPRINT =
-  'adapters.github-client.octo-sts-exchange-failed'
 
-export class GitHubApiError extends Error {
+class GitHubApiError extends Error {
   constructor(message: string, cause: unknown) {
     super(message, { cause })
     this.name = 'GitHubApiError'
@@ -79,35 +78,6 @@ interface PullResponse {
   created_at: string
   merged_at?: string | null
   head: { ref: string; sha: string }
-}
-
-export function createOctoStsAuthStrategy(tokenCache: OctoStsTokenCache) {
-  return () => ({
-    hook: async (
-      request: (
-        route: string,
-        parameters: Record<string, unknown>,
-      ) => Promise<unknown>,
-      route: string,
-      parameters: Record<string, unknown> = {},
-    ): Promise<unknown> => {
-      const tokenResult = await tokenCache.getToken()
-      if (tokenResult.isErr()) {
-        captureWithFingerprint(
-          tokenResult.error,
-          OCTO_STS_EXCHANGE_FAILED_FINGERPRINT,
-        )
-        // eslint-disable-next-line no-restricted-syntax -- interops with Octokit's throw-based request contract
-        throw tokenResult.error
-      }
-      const headers = {
-        ...((parameters['headers'] as Record<string, string> | undefined) ??
-          {}),
-        authorization: `token ${tokenResult.value}`,
-      }
-      return request(route, { ...parameters, headers })
-    },
-  })
 }
 
 export class GitHubClient {

@@ -138,7 +138,7 @@ export function mapToPublishedFrontmatter(
   return published
 }
 
-export function sanitizeSlug(input: string): string {
+function sanitizeSlug(input: string): string {
   return input
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')

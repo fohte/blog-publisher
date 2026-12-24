@@ -6,7 +6,6 @@ import {
   generatePublishedFilename,
   mapToPublishedFrontmatter,
   parseFrontmatter,
-  sanitizeSlug,
   validateFrontmatter,
 } from '#domain/frontmatter'
 
@@ -93,10 +92,10 @@ describe('validateFrontmatter', () => {
   })
 })
 
-describe('sanitizeSlug', () => {
+describe('deriveSlug sanitization', () => {
   it('lowercases and replaces non-alnum with hyphen', () => {
-    expect(sanitizeSlug('Hello World!')).toBe('hello-world')
-    expect(sanitizeSlug('-A--B-')).toBe('a-b')
+    expect(deriveSlug({ title: 'x', slug: 'Hello World!' })).toBe('hello-world')
+    expect(deriveSlug({ title: 'x', slug: '-A--B-' })).toBe('a-b')
   })
 })
 
