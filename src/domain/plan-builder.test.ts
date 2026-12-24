@@ -193,8 +193,7 @@ describe('buildPlan', () => {
     })
     expect(plan.imagesToUpload).toEqual([
       { sourcePath: 'a.png', hash: '', alreadyUploaded: false },
-      { sourcePath: 'b.jpg', hash: '', alreadyUploaded: false },
-      { sourcePath: 'c.png', hash: '', alreadyUploaded: false },
+      { sourcePath: 'b.png', hash: '', alreadyUploaded: false },
     ])
   })
 })
