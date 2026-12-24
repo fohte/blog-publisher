@@ -1,6 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "treatConfigHintsAsErrors": true,
+  "project": ["**!", "!src/dump-openapi.ts!", "!test/e2e/**!"],
   "ignoreDependencies": ["@commitlint/cli"],
   "ignore": ["commitlint-plugin-no-external-refs.cjs"]
 }

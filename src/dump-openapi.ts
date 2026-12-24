@@ -1,4 +1,5 @@
-import { type AppDeps, createApp, openApiDocConfig } from '#app'
+import { type AppDeps, createApp } from '#app'
+import { openApiDocConfig } from '#openapi-doc-config'
 
 const unreachable = (): never => {
   // eslint-disable-next-line no-restricted-syntax -- OpenAPI generation only reads route schemas; handlers are never invoked, so any call is a bug

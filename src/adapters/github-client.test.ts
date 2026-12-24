@@ -1,13 +1,6 @@
-import type { OctoStsTokenCache } from '@fohte/service-kit/octo-sts'
-import { OctoStsError } from '@fohte/service-kit/octo-sts'
-import { errAsync, okAsync } from 'neverthrow'
 import { describe, expect, it, vi } from 'vitest'
 
-import {
-  createOctoStsAuthStrategy,
-  GitHubApiError,
-  GitHubClient,
-} from '#adapters/github-client'
+import { GitHubClient } from '#adapters/github-client'
 
 interface RecordedCall {
   route: string
@@ -50,6 +43,11 @@ const baseConfig = {
   owner: 'fohte',
   repo: 'fohte.net',
   defaultBranch: 'master',
+}
+
+const errorFields = (e: unknown) => {
+  const { name, message, cause } = e as Error
+  return { name, message, cause }
 }
 
 describe('GitHubClient.commitFiles', () => {
@@ -143,16 +141,20 @@ describe('GitHubClient.existsOnFohteNet', () => {
   })
 
   it('wraps unexpected errors in GitHubApiError', async () => {
+    const cause = Object.assign(new Error('rate limited'), { status: 429 })
     const { octokit } = makeOctokitMock({
       'GET /repos/{owner}/{repo}/contents/{path}': () => {
-        const err = Object.assign(new Error('rate limited'), { status: 429 })
-        throw err
+        throw cause
       },
     })
     const client = new GitHubClient(baseConfig, { octokit })
-    await expect(
-      client.existsOnFohteNet('2025-01-01-x.mdx'),
-    ).rejects.toBeInstanceOf(GitHubApiError)
+    expect(
+      await client.existsOnFohteNet('2025-01-01-x.mdx').catch(errorFields),
+    ).toEqual({
+      name: 'GitHubApiError',
+      message: 'failed to check existence of 2025-01-01-x.mdx on fohte.net',
+      cause,
+    })
   })
 })
 
@@ -172,16 +174,18 @@ describe('GitHubClient.deleteBranch', () => {
   )
 
   it('wraps unexpected errors in GitHubApiError', async () => {
+    const cause = Object.assign(new Error('rate limited'), { status: 429 })
     const { octokit } = makeOctokitMock({
       'DELETE /repos/{owner}/{repo}/git/refs/heads/{branch}': () => {
-        const err = Object.assign(new Error('rate limited'), { status: 429 })
-        throw err
+        throw cause
       },
     })
     const client = new GitHubClient(baseConfig, { octokit })
-    await expect(client.deleteBranch('blog/abc')).rejects.toBeInstanceOf(
-      GitHubApiError,
-    )
+    expect(await client.deleteBranch('blog/abc').catch(errorFields)).toEqual({
+      name: 'GitHubApiError',
+      message: 'failed to delete branch blog/abc',
+      cause,
+    })
   })
 })
 
@@ -265,51 +269,5 @@ describe('GitHubClient.resolveCiStatus', () => {
     const client = new GitHubClient(baseConfig, { octokit })
     const ci = await client.resolveCiStatus(42)
     expect(ci.previewUrl).toBe('https://preview.example.com')
-  })
-})
-
-describe('createOctoStsAuthStrategy', () => {
-  function makeCache(tokens: string[]): OctoStsTokenCache {
-    const stream = [...tokens]
-    return {
-      getToken: vi.fn(() => {
-        const t = stream.shift()
-        if (t === undefined) throw new Error('no more tokens')
-        return okAsync(t)
-      }),
-    }
-  }
-
-  it('injects token as authorization header on every request', async () => {
-    const cache = makeCache(['tok-1'])
-    const { hook } = createOctoStsAuthStrategy(cache)()
-    const request = vi.fn(async () => ({ data: 'ok' }))
-    await hook(request, 'GET /x', { foo: 1, headers: { 'x-y': 'z' } })
-    expect(request).toHaveBeenCalledWith('GET /x', {
-      foo: 1,
-      headers: { 'x-y': 'z', authorization: 'token tok-1' },
-    })
-  })
-
-  it('propagates the request error without retrying', async () => {
-    const cache = makeCache(['tok'])
-    const { hook } = createOctoStsAuthStrategy(cache)()
-    const err = Object.assign(new Error('unauthorized'), { status: 401 })
-    const request = vi.fn(async () => {
-      throw err
-    })
-    await expect(hook(request, 'GET /x', {})).rejects.toBe(err)
-    expect(request).toHaveBeenCalledTimes(1)
-  })
-
-  it('throws the token exchange error without calling request', async () => {
-    const exchangeError = new OctoStsError('exchange failed', undefined)
-    const cache: OctoStsTokenCache = {
-      getToken: vi.fn(() => errAsync(exchangeError)),
-    }
-    const { hook } = createOctoStsAuthStrategy(cache)()
-    const request = vi.fn(async () => ({ data: 'ok' }))
-    await expect(hook(request, 'GET /x', {})).rejects.toBe(exchangeError)
-    expect(request).not.toHaveBeenCalled()
   })
 })

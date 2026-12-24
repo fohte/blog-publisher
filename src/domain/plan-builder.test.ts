@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { LiveSyncNote } from '#adapters/livesync'
-import {
-  buildPlan,
-  computeSignature,
-  extractImageSourcePaths,
-  type PlanLoaders,
-} from '#domain/plan-builder'
+import { buildPlan, type PlanLoaders } from '#domain/plan-builder'
 
 function note(docId: string, path: string, content: string): LiveSyncNote {
   return { docId, path, content, mtime: 0, size: content.length }
@@ -24,26 +19,39 @@ function makeLoaders(
 
 const FIXED = '2026-06-01T00:00:00.000Z'
 
-describe('computeSignature', () => {
-  it('is order-independent (sorted)', () => {
-    expect(computeSignature(['b', 'a', 'c'])).toBe(
-      computeSignature(['c', 'a', 'b']),
+describe('buildPlan signature', () => {
+  const signatureOf = async (docIds: string[]) =>
+    (await buildPlan(docIds, makeLoaders({}))).signature
+
+  it('is order-independent (sorted)', async () => {
+    expect(await signatureOf(['b', 'a', 'c'])).toBe(
+      await signatureOf(['c', 'a', 'b']),
     )
   })
 
-  it('is 8 hex chars', () => {
-    expect(computeSignature(['a', 'b'])).toMatch(/^[0-9a-f]{12}$/)
+  it('is 8 hex chars', async () => {
+    expect(await signatureOf(['a', 'b'])).toMatch(/^[0-9a-f]{12}$/)
   })
 
-  it('changes when docIds differ', () => {
-    expect(computeSignature(['a'])).not.toBe(computeSignature(['b']))
+  it('changes when docIds differ', async () => {
+    expect(await signatureOf(['a'])).not.toBe(await signatureOf(['b']))
   })
 })
 
-describe('extractImageSourcePaths', () => {
-  it('extracts both standard and wikilink images, dedup', () => {
+describe('buildPlan image sources', () => {
+  it('extracts both standard and wikilink images, dedup', async () => {
     const md = '![](a.png)\ntext\n![alt](b.jpg)\n![[c.png]]\n![[a.png]]'
-    expect(extractImageSourcePaths(md)).toEqual(['a.png', 'b.jpg', 'c.png'])
+    const n = note(
+      'doc1',
+      'notes/blogs/foo.md',
+      `---\ntitle: Hello\n---\n${md}`,
+    )
+    const plan = await buildPlan(['doc1'], makeLoaders({ doc1: n }))
+    expect(plan.imagesToUpload.map((i) => i.sourcePath)).toEqual([
+      'a.png',
+      'b.jpg',
+      'c.png',
+    ])
   })
 })
 
