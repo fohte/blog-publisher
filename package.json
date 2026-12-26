@@ -51,7 +51,7 @@
     "hono": "4.12.34",
     "js-yaml": "4.2.0",
     "mdast-util-from-markdown": "2.0.3",
-    "mdast-util-mdx-jsx": "3.2.0",
+    "mdast-util-mdx-jsx": "3.2.2",
     "mdast-util-to-markdown": "2.1.2",
     "micromark-extension-mdx-jsx": "3.0.2",
     "neverthrow": "8.2.0",
